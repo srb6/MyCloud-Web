@@ -64,7 +64,7 @@ app.add_middleware(
 # ==========================================
 
 STORAGE_PATH = Path("E:/MyCloudData")
-
+print("MyCloud storage location:", STORAGE_PATH.resolve())
 FOLDERS = [
     "Files",
     "Photos",
