@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#131314">
+  <title>MyCloud | Dashboard</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="dashboard-body">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menuToggle" class="icon-btn menu-toggle" aria-label="Open navigation">☰</button>
+      <a class="brand" href="/dashboard"><span class="brand-mark">☁</span><span>MyCloud</span></a>
+    </div>
+    <div class="search-wrap">
+      <span>⌕</span>
+      <input id="driveSearch" type="search" placeholder="Search in MyCloud" aria-label="Search files">
+      <button id="clearSearch" class="search-clear" type="button" aria-label="Clear search">×</button>
+    </div>
+    <div class="topbar-actions">
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle theme" title="Toggle light/dark mode">☾</button>
+      <span class="user-chip">👤 {{ username }}</span>
+      <a href="/logout" class="logout-btn">Logout</a>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <aside id="sidebar" class="sidebar">
+      <div class="new-menu-wrap">
+        <button type="button" id="newButton" class="new-button" aria-expanded="false"><span>＋</span> New</button>
+        <div id="newMenu" class="new-menu hidden">
+          <button type="button" id="newFolderAction"><span>📁</span> New folder</button>
+          <button type="button" id="newUploadAction"><span>⬆</span> Upload files</button>
+        </div>
+      </div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-view="home"><span>⌂</span> Home</button>
+        <button class="nav-item" data-view="drive"><span>▣</span> My Drive</button>
+        <button class="nav-item" data-view="recent"><span>◷</span> Recent</button>
+        <button class="nav-item" data-view="starred"><span>☆</span> Starred</button>
+        <button class="nav-item" data-view="trash"><span>▤</span> Trash</button>
+        <div class="nav-divider"></div>
+        <button class="nav-item" data-view="storage"><span>◉</span> Storage</button>
+      </nav>
+      <div class="sidebar-storage">
+        <div class="storage-meter"><span id="storageMeterFill"></span></div>
+        <p><strong id="sidebarUsed">Loading...</strong> used</p>
+        <small id="sidebarFree">Checking available space</small>
+      </div>
+      <div class="sidebar-bottom"><span>Private cloud storage</span><span>● Local drive</span></div>
+    </aside>
+
+    <button type="button" id="fab" class="fab" aria-label="New folder or upload">＋</button>
+    <main class="main-area">
+      <section class="page-heading">
+        <div>
+          <p class="eyebrow">YOUR PERSONAL CLOUD</p>
+          <h1 id="pageTitle">Welcome to MyCloud</h1>
+          <p id="pageSubtitle">Your files, organized in one place.</p>
+        </div>
+        <button id="refreshBtn" class="refresh-btn" type="button">↻ Refresh</button>
+      </section>
+
+      <section id="homeView">
+        <section class="quick-stats">
+          <article class="stat-card"><span class="stat-icon blue">☁</span><div><small>Storage used</small><strong id="cloudUsed">Loading...</strong></div></article>
+          <article class="stat-card"><span class="stat-icon green">▣</span><div><small>Available space</small><strong id="freeSpace">Loading...</strong></div></article>
+          <article class="stat-card"><span class="stat-icon purple">▤</span><div><small>Files in this folder</small><strong id="totalFiles">0</strong></div></article>
+        </section>
+
+        <input type="file" id="quickFileInput" multiple hidden>
+      </section>
+
+      <section id="driveView" class="content-card file-card">
+        <div class="file-header">
+          <div><h2 id="fileSectionTitle">My Drive</h2><p>Browse and manage your folders and files.</p></div>
+          <div class="header-btns"><button type="button" id="folderNewBtn" class="refresh-btn">＋ New folder</button><button type="button" id="folderUploadBtn" class="primary-btn">⬆ Upload files</button></div>
+        </div>
+        <div id="breadcrumb" class="breadcrumb"><button type="button">⌂ MyCloud</button></div>
+        <div id="typeChips" class="chips"><button type="button" data-type="all" class=on>All</button><button type="button" data-type="image">Photos</button><button type="button" data-type="video">Videos</button><button type="button" data-type="doc">Documents</button><button type="button" data-type="zip">Zip files</button></div>
+        <p id="quickActionStatus" class="status-text" role="status"></p>
+        <div id="fileList" class="file-grid">Loading files...</div>
+      </section>
+
+      <section id="storageView" class="content-card storage-detail hidden">
+        <div class="section-heading"><h2>Storage overview</h2><p>Space information for your MyCloud storage drive.</p></div>
+        <div class="storage-large"><div class="storage-meter"><span id="storageMeterLarge"></span></div><strong id="storageSummary">Loading storage information...</strong><p id="storageDetailText">Your files are stored on your E: drive.</p></div>
+      </section>
+
+      <section id="placeholderView" class="content-card placeholder-view hidden">
+        <div class="placeholder-icon">◷</div><h2 id="placeholderTitle">Coming soon</h2>
+        <p id="placeholderText">This section is not available yet.</p>
+      </section>
+
+      <footer>MyCloud Personal Storage · Your files stay on your own drive</footer>
+    </main>
+  </div>
+
+  <dialog id="nameDialog" class="name-dialog"><form method="dialog"><h2></h2><input required maxlength="200" aria-label="Name"><div><button value="ok" class="primary-btn">Save</button><button value="cancel" class="refresh-btn" formnovalidate>Cancel</button></div></form></dialog>
+  <dialog id="viewer" class="viewer"><header><strong id="viewerName"></strong><button type="button" id="prevFile" aria-label="Previous file">‹</button><button type="button" id="nextFile" aria-label="Next file">›</button><a id="viewerDownload">Download</a><form method="dialog"><button aria-label="Close preview">×</button></form></header><div id="viewerBody"></div></dialog>
+
+  <dialog id="sheet" class="sheet"><form method="dialog"><button type="button" data-action="newFolderAction">📁 New folder</button><button type="button" data-action="newUploadAction">⬆ Upload files</button><button>Cancel</button></form></dialog>
+  <section id="uploadPanel" class="upload-panel hidden" aria-label="Uploads">
+    <header><strong id="uploadTitle" aria-live="polite"></strong><button type="button" id="uploadCollapse" aria-label="Minimize uploads" aria-expanded="true">⌄</button><button type="button" id="uploadClose" aria-label="Close uploads">✕</button></header>
+    <div class="upload-body">
+      <div id="uploadBar" class="upload-bar"><span id="uploadStatusText"></span><button type="button" id="uploadCancel">Cancel</button></div>
+      <ul id="uploadList"></ul>
+    </div>
+  </section>
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
